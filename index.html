@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Workflow Automation Prototype</title>
+<meta name="claude:search" content="Interactive prototype of an enterprise approvals workspace with a sign-in screen, English and Arabic interface, a sidebar layout, a kanban board of requests, three request types (purchase, leave, expense) with different approval paths, a command palette and approval insights. Demo data only.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f7f8fc;--sf:#fff;--ink:#2f3466;--mut:#646a8a;--line:#e3e6f3;--acc:#6a6ff0;--tint:#eef0ff;--ok:#2f9e77;--warn:#b7791f;--bad:#c0392b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 Inter,Cairo,Tahoma,sans-serif}
+html[lang=ar] body{font-family:Cairo,Inter,Tahoma,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+.side{background:var(--sf);border-inline-end:1px solid var(--line);padding:18px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:14px}.logo{width:38px;height:38px;border-radius:11px;background:var(--acc);display:grid;place-items:center}
+.brand b{display:block;line-height:1.2}.brand small{color:var(--mut);font-size:12px}
+.nv{display:flex;gap:10px;align-items:center;width:100%;text-align:start;background:none;border:0;border-radius:10px;padding:9px 12px;color:var(--mut);cursor:pointer;font-weight:600}
+.nv:hover{background:var(--bg)}.nv[aria-current=page]{background:var(--tint);color:var(--acc)}
+.nv .bd{margin-inline-start:auto;background:var(--acc);color:#fff;border-radius:99px;font-size:12px;padding:0 7px}
+.grow{flex:1}.bd2{background:var(--acc);color:#fff;border-radius:99px;padding:0 7px;font-size:12px}.main{padding:18px 26px 40px;min-width:0}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap}
+.srch{flex:1;max-width:420px;text-align:start;background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:9px 14px;color:var(--mut);cursor:pointer;display:flex;justify-content:space-between}
+kbd{border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;background:var(--bg)}
+.chip{background:var(--sf);border:1px solid var(--line);border-radius:99px;padding:6px 14px;cursor:pointer;font-weight:600;font-size:14px}.chip:hover{border-color:var(--acc)}.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+h1{font-size:25px;line-height:1.3;margin:0 0 16px}h2{font-size:16.5px;margin:24px 0 10px}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.kpi b{display:block;font-size:30px;line-height:1.2;color:var(--acc)}.kpi span,.mut{color:var(--mut);font-size:14px}
+.row{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.list{display:grid;gap:10px}.req{cursor:pointer;display:grid;gap:8px;transition:.15s}.req:hover{border-color:var(--acc);box-shadow:0 8px 22px rgba(47,52,102,.09)}
+.st{font-size:12px;padding:1px 10px;border-radius:99px;font-weight:600;border:1px solid currentColor}
+.pending{color:var(--warn)}.approved{color:var(--ok)}.rejected{color:var(--bad)}.returned{color:var(--mut)}
+.tag{font-size:12px;background:var(--tint);color:var(--acc);border-radius:6px;padding:1px 8px;font-weight:600}
+.steps{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px}.steps i{font-style:normal;color:var(--mut)}
+.sp{padding:2px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut);background:var(--sf)}.sp.d{background:var(--acc);border-color:var(--acc);color:#fff}.sp.n{border-color:var(--warn);color:var(--warn);font-weight:700}.sp.x{border-color:var(--bad);color:var(--bad)}
+.btn{border-radius:10px;padding:9px 18px;cursor:pointer;border:1px solid var(--line);background:var(--sf);font-weight:600}.btn.m{background:var(--acc);border-color:var(--acc);color:#fff}.btn.b{color:var(--bad);border-color:var(--bad)}.btn.w{width:100%;margin-top:16px;padding:11px}
+label{display:block;font-weight:600;margin:14px 0 4px;font-size:14px}.err{color:var(--bad);font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:14px;overflow-x:auto;padding-bottom:6px}.col{background:#eff1fa;border-radius:16px;padding:10px;display:grid;gap:10px;align-content:start}
+.col h3{margin:2px 6px;font-size:14px;display:flex;justify-content:space-between}
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.ty{cursor:pointer;text-align:center;border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--sf);font-weight:600}.ty.on{border-color:var(--acc);background:var(--tint);color:var(--acc)}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:8px}.log li{border-inline-start:3px solid var(--acc);padding:2px 12px}
+.track{height:10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);overflow:hidden}.fill{height:100%;background:var(--acc)}
+.phone{width:300px;margin:6px auto;border:10px solid var(--ink);border-radius:42px;background:var(--sf);padding:22px 16px 20px;min-height:500px;position:relative}.phone:before{content:"";position:absolute;top:8px;left:50%;width:70px;height:16px;margin-left:-35px;border-radius:99px;background:var(--ink)}
+.ov{position:fixed;inset:0;background:rgba(47,52,102,.35);display:flex;justify-content:center;align-items:flex-start;padding:12vh 16px;z-index:9}.pal{width:min(560px,100%);background:var(--sf);border-radius:16px;box-shadow:0 20px 60px rgba(47,52,102,.3);overflow:hidden}
+.pal input{border:0;border-radius:0;border-bottom:1px solid var(--line);padding:15px 18px}.pal button{display:flex;justify-content:space-between;width:100%;border:0;background:none;padding:10px 18px;text-align:start;cursor:pointer}.pal button:hover,.pal button.on{background:var(--tint)}
+.login{display:grid;grid-template-columns:1.1fr 1fr;margin:5vh auto;max-width:960px;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--sf)}
+.hero{background:var(--tint);padding:40px 34px;display:grid;gap:14px;align-content:center}.hero h1{font-size:30px;margin:0}.form{padding:40px 34px}
+.foot{max-width:960px;margin:0 auto;padding:16px 4px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px}.foot a{color:var(--acc);font-weight:600;text-decoration:none;border:1px solid var(--acc);border-radius:99px;padding:5px 16px}
+@media(max-width:820px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:10px}.side .brand,.side .grow,.side .hid{display:none}.nv{width:auto;white-space:nowrap}.main{padding:14px 14px 40px}.login{grid-template-columns:1fr}.types{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const I={en:{app:'Approvals Studio',tag:'Workflow automation',cur:'SAR',dys:'days',arr:'→',lang:'العربية',out:'Sign out',
+welcome:'Welcome back',lsub:'Sign in to review, approve and track requests.',email:'Work email',pass:'Password',as:'Sign in as',inb:'Sign in',dn:'Demo only: any email and password work.',
+hT:'Every approval, one tracked path.',hP:'Different request types, different paths: routed automatically, approved from anywhere.',f1:'Routing by request type and value',f2:'Board, insights and approval tracking',f3:'Full audit trail',
+employee:'Employee',manager:'Direct Manager',finance:'Finance',exec:'Chief Executive',system:'System',user:'Sara Ahmed',
+pending:'In approval',approved:'Approved',rejected:'Rejected',returned:'Returned',purchase:'Purchase',leave:'Leave',expense:'Expense',
+home:'Home',board:'Board',list:'Requests',new:'New request',ins:'Insights',phone:'Mobile',
+hi:'Good day',kT:'Total requests',kY:'Waiting for you',kL:'Overdue',kO:'Approved',need:'Needs your action',none:'Nothing waiting. All clear.',act:'Recent activity',
+q:'Search requests',all:'All',pick:'Request type',fT:'Title',fV1:'Amount (SAR)',fV2:'Days',fW:'Justification',path:'Approval path',sub:'Submit request',fe:'Enter a title and a value first.',
+back:'← Back',by:'Requested by',note:'Note (required to reject or return)',ne:'Write a note first.',ap:'Approve',rt:'Return',rj:'Reject',cm:'Add a comment',cmb:'Post',audit:'Audit log',
+sla:'Within SLA',stg:'Average time per approval stage',byT:'Requests by type',slaN:'SLA limit: 3 days',
+pT:'My approvals on mobile',pH:'Quick actions for the next request in your queue.',pE:'Queue is empty.',pal:'Search requests or jump to a page…',
+a_s:'submitted the request',a_a:'approved',a_j:'rejected',a_r:'returned the request',a_p:'Purchase order issued and posted to the finance system',a_c:'commented',
+today:'Today',d2:'2 days ago',d3:'3 days ago',d6:'6 days ago',yd:'Yesterday',w1:'1 week ago',late:'Overdue',wait:'Waiting',
+role:'Business Analyst · Systems Analyst & Designer',demo:'Interactive prototype with demo data',li:'LinkedIn',mr:'Rejected from mobile',bell:'Notifications',nT:'Waiting for your approval:',nD:'Update on',nN:'No new notifications',dl:'Delegation',dTo:'Delegate my approvals to',dNo:'No delegation',dN:'While active, my pending approvals also appear in their queue.',onb:'on behalf of',bulk:'Approve all',nudge:'Send reminder',dup:'Duplicate',a_n:'sent a reminder to the approver',sort:'Sort',sNew:'Newest',sVal:'Highest value',sAge:'Longest waiting'},
+ar:{app:'استوديو الموافقات',tag:'أتمتة سير العمل',cur:'ريال',dys:'أيام',arr:'←',lang:'English',out:'تسجيل الخروج',
+welcome:'أهلًا بعودتك',lsub:'سجّل الدخول لمراجعة الطلبات واعتمادها ومتابعتها.',email:'البريد الوظيفي',pass:'كلمة المرور',as:'الدخول بصفة',inb:'تسجيل الدخول',dn:'للتجربة فقط: أي بريد وكلمة مرور يعملان.',
+hT:'كل موافقة في مسار واحد متتبَّع.',hP:'أنواع طلبات مختلفة بمسارات مختلفة: توجيه تلقائي واعتماد من أي مكان.',f1:'توجيه حسب نوع الطلب وقيمته',f2:'لوحة وتحليلات وتتبع الاعتماد',f3:'سجل تدقيق كامل',
+employee:'موظف',manager:'المدير المباشر',finance:'المالية',exec:'المدير التنفيذي',system:'النظام',user:'سارة أحمد',
+pending:'قيد الاعتماد',approved:'معتمد',rejected:'مرفوض',returned:'معاد',purchase:'شراء',leave:'إجازة',expense:'مصروفات',
+home:'الرئيسية',board:'اللوحة',list:'الطلبات',new:'طلب جديد',ins:'التحليلات',phone:'الجوال',
+hi:'يومك سعيد',kT:'إجمالي الطلبات',kY:'بانتظارك',kL:'متأخرة',kO:'معتمدة',need:'يحتاج إجراءً منك',none:'لا شيء بانتظارك. كل شيء منجز.',act:'آخر النشاط',
+q:'ابحث في الطلبات',all:'الكل',pick:'نوع الطلب',fT:'العنوان',fV1:'المبلغ (ريال)',fV2:'عدد الأيام',fW:'المبرر',path:'مسار الاعتماد',sub:'تقديم الطلب',fe:'أدخل العنوان والقيمة أولًا.',
+back:'رجوع →',by:'مقدّم الطلب',note:'ملاحظة (إلزامية عند الرفض أو الإعادة)',ne:'اكتب ملاحظة أولًا.',ap:'اعتماد',rt:'إعادة',rj:'رفض',cm:'أضف تعليقًا',cmb:'نشر',audit:'سجل التدقيق',
+sla:'ضمن المدة',stg:'متوسط الزمن في كل مرحلة اعتماد',byT:'الطلبات حسب النوع',slaN:'حد الخدمة: 3 أيام',
+pT:'اعتماداتي على الجوال',pH:'إجراءات سريعة للطلب التالي في قائمتك.',pE:'القائمة فارغة.',pal:'ابحث في الطلبات أو انتقل لصفحة…',
+a_s:'قدّم الطلب',a_a:'اعتمد',a_j:'رفض',a_r:'أعاد الطلب',a_p:'أُصدر أمر الشراء وأُرسلت البيانات للنظام المالي',a_c:'علّق',
+today:'اليوم',d2:'قبل يومين',d3:'قبل 3 أيام',d6:'قبل 6 أيام',yd:'أمس',w1:'قبل أسبوع',late:'متأخر',wait:'بانتظار',
+role:'Business Analyst · Systems Analyst & Designer',demo:'نموذج أولي تفاعلي ببيانات تجريبية',li:'LinkedIn',mr:'رُفض من الجوال',bell:'الإشعارات',nT:'بانتظار اعتمادك:',nD:'تحديث على',nN:'لا إشعارات جديدة',dl:'التفويض',dTo:'فوّض اعتماداتي إلى',dNo:'بدون تفويض',dN:'أثناء التفويض تظهر اعتماداتي المعلّقة في قائمته أيضًا.',onb:'نيابةً عن',bulk:'اعتماد الكل',nudge:'إرسال تذكير',dup:'تكرار الطلب',a_n:'أرسل تذكيرًا للمعتمد',sort:'ترتيب',sNew:'الأحدث',sVal:'الأعلى قيمة',sAge:'الأطول انتظارًا'}};
+const ROUTE={purchase:v=>['manager',...(v>=10000?['finance']:[]),...(v>100000?['exec']:[])],leave:v=>['manager',...(v>10?['exec']:[])],expense:v=>['manager','finance',...(v>50000?['exec']:[])]};
+const TY=['purchase','leave','expense'],ST=['pending','approved','rejected','returned'];
+const S={deleg:{},seen:{},bell:false,sort:'new',pre:null,lang:'en',user:null,page:'home',open:null,pal:false,pq:'',ty:'purchase',f:'',q:'',err:null,seq:1050,reqs:[]};
+const t=k=>I[S.lang][k],L=o=>typeof o==='string'?o:o[S.lang],fmt=n=>Number(n).toLocaleString('en-US');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function mk(id,type,en,ar,val,status,step,age,k0,note){const route=ROUTE[type](val),r={id,type,title:{en,ar},val,route,step,status,age,log:[{k:k0,who:'employee',a:'a_s'}]};
+ for(let i=0;i<(status==='approved'?route.length:step);i++)r.log.push({k:'d2',who:route[i],a:'a_a'});
+ if(status==='approved')r.log.push({k:'d2',who:'system',a:'a_p'});
+ if(status==='rejected')r.log.push({k:'d2',who:route[step],a:'a_j',note});
+ if(status==='returned')r.log.push({k:'d2',who:route[step],a:'a_r',note});return r}
+S.reqs=[mk('RQ-1055','purchase','Facilities maintenance renewal','تجديد عقد الصيانة',180000,'pending',0,2,'d2'),mk('RQ-1054','purchase','Analytics software license','ترخيص برنامج تحليل',45000,'pending',1,3,'d3'),
+ mk('RQ-1053','leave','Annual leave','إجازة سنوية',12,'pending',0,1,'yd'),mk('RQ-1052','expense','Client visit expenses','مصاريف زيارة عميل',7800,'pending',1,0,'d2'),
+ mk('RQ-1051','purchase','Office supplies','مستلزمات مكتبية',3200,'approved',0,0,'w1'),mk('RQ-1050','expense','Conference travel','سفر لمؤتمر',62000,'rejected',1,0,'d6','Over the travel budget.'),
+ mk('RQ-1049','purchase','Laptops for the team','أجهزة حاسب للفريق',8500,'returned',0,0,'d6','Please attach a quotation.')];
+const find=id=>S.reqs.find(r=>r.id===id),cur=r=>r.route[r.step];
+const cov=k=>k===S.user||S.deleg[k]===S.user;
+const tasks=()=>S.user==='employee'?S.reqs.filter(r=>r.status==='returned'):S.reqs.filter(r=>r.status==='pending'&&cov(cur(r)));
+const notes=()=>S.user==='employee'?S.reqs.filter(r=>r.status!=='pending').map(r=>({key:r.id+r.status,id:r.id,text:t('nD')+' '+L(r.title)+': '+t(r.status)})):tasks().map(r=>({key:r.id+r.step,id:r.id,text:t('nT')+' '+L(r.title)}));
+const unread=()=>S.user?notes().filter(x=>!S.seen[x.key]).length:0;
+const vBell=()=>{const it=notes();return `<div class="card" style="margin-bottom:16px"><b>${t('bell')}</b>${it.length?`<ul class="log" style="margin-top:8px">${it.map(x=>`<li><button class="btn" style="width:100%;text-align:start;font-weight:${S.seen[x.key]?400:700}" data-a="note" data-id="${x.id}" data-key="${esc(x.key)}">${esc(x.text)}</button></li>`).join('')}</ul>`:`<p class="mut">${t('nN')}</p>`}</div>`};
+const late=r=>r.status==='pending'&&r.age>=3,unit=r=>r.type==='leave'?t('dys'):t('cur');
+const addLog=(r,who,a,note)=>r.log.push({k:'today',v:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),who,a,note});
+const when=l=>t(l.k)+(l.v?' '+l.v:'');
+const stepper=(route,step,st)=>'<div class="steps">'+route.map((k,i)=>{let c='sp';if(st==='approved'||i<step)c+=' d';else if(i===step&&st==='pending')c+=' n';else if(i===step&&st==='rejected')c+=' x';return `<span class="${c}">${t(k)}</span>`}).join(`<i>${t('arr')}</i>`)+'</div>';
+const card=r=>`<article class="card req" data-a="open" data-id="${r.id}" tabindex="0"><div class="row"><b>${esc(L(r.title))}</b><span class="st ${r.status}">${t(r.status)}</span></div><div class="row mut"><span><span class="tag">${t(r.type)}</span> ${r.id}</span><span>${late(r)?`<b style="color:var(--bad)">${t('late')} · </b>`:''}${fmt(r.val)} ${unit(r)}</span></div>${stepper(r.route,r.step,r.status)}</article>`;
+const PAGES=[['home','◧'],['board','▦'],['list','☰'],['new','＋'],['ins','◔']];
+function vLogin(){return `<section class="login"><div class="hero"><h1>${t('hT')}</h1><p class="mut" style="font-size:16px;margin:0">${t('hP')}</p><div class="list"><span>• ${t('f1')}</span><span>• ${t('f2')}</span><span>• ${t('f3')}</span></div>${stepper(ROUTE.purchase(150000),9,'x')}</div>
+<div class="form"><h1 style="font-size:24px;margin:0">${t('welcome')}</h1><p class="mut">${t('lsub')}</p><label for="lm">${t('email')}</label><input id="lm" type="email" placeholder="name@company.com"><label for="lp">${t('pass')}</label><input id="lp" type="password" placeholder="••••••••"><label for="lr">${t('as')}</label><select id="lr">${['employee','manager','finance','exec'].map(k=>`<option value="${k}">${t(k)}</option>`).join('')}</select>
+<button class="btn m w" data-a="login">${t('inb')}</button><p class="mut" style="font-size:12.5px">${t('dn')}</p></div></section>
+<div class="foot"><div><b>Naif Almahfoudh</b><div class="mut">${t('role')}</div><p style="margin:10px 0 0"><a href="https://www.linkedin.com/in/naifalmahfoudh" target="_blank" rel="noopener noreferrer">${t('li')}</a></p></div></div>`}
+function vHome(){const k=tasks(),c=s=>S.reqs.filter(r=>r.status===s).length,rec=S.reqs.flatMap(r=>r.log.map(l=>({...l,id:r.id}))).slice(-6).reverse();
+ return `<h1>${t('hi')}, ${t(S.user)}</h1><div class="grid"><div class="card kpi"><b>${S.reqs.length}</b><span>${t('kT')}</span></div><div class="card kpi"><b>${k.length}</b><span>${t('kY')}</span></div><div class="card kpi"><b>${S.reqs.filter(late).length}</b><span>${t('kL')}</span></div><div class="card kpi"><b>${c('approved')}</b><span>${t('kO')}</span></div></div>
+ <div class="row"><h2>${t('need')}</h2>${S.user!=='employee'&&k.length>1?`<button class="btn m" data-a="bulk">${t('bulk')} (${k.length})</button>`:''}</div>${k.length?`<div class="list">${k.slice(0,3).map(card).join('')}</div>`:`<div class="card mut">${t('none')}</div>`}
+ ${S.user!=='employee'?`<h2>${t('dl')}</h2><div class="card"><label for="dl" style="margin-top:0">${t('dTo')}</label><select id="dl"><option value="">${t('dNo')}</option>${['manager','finance','exec'].filter(k=>k!==S.user).map(k=>`<option value="${k}" ${S.deleg[S.user]===k?'selected':''}>${t(k)}</option>`).join('')}</select><p class="mut" style="margin:6px 0 0">${t('dN')}</p></div>`:''}<h2>${t('act')}</h2><div class="card"><ul class="log">${rec.map(l=>`<li><b>${t(l.who)}</b> ${t(l.a)}${l.note?': '+esc(l.note):''} <span class="mut">· ${l.id} · ${when(l)}</span></li>`).join('')}</ul></div>`}
+function vBoard(){return `<h1>${t('board')}</h1><div class="cols">${ST.map(s=>{const a=S.reqs.filter(r=>r.status===s);return `<div class="col"><h3><span class="${s}">${t(s)}</span><span class="mut">${a.length}</span></h3>${a.map(card).join('')}</div>`}).join('')}</div>`}
+const listH=()=>{const q=S.q.toLowerCase(),a=S.reqs.filter(r=>(!S.f||r.type===S.f)&&(!q||(L(r.title)+r.id).toLowerCase().includes(q)));if(S.sort==='val')a.sort((x,y)=>y.val-x.val);else if(S.sort==='age')a.sort((x,y)=>y.age-x.age);return a.map(card).join('')||`<div class="card mut">—</div>`};
+const vList=()=>`<h1>${t('list')}</h1><div class="row" style="justify-content:flex-start;margin-bottom:14px"><input id="q" type="search" style="max-width:260px" value="${esc(S.q)}" placeholder="${t('q')}"><select id="so" style="max-width:170px" aria-label="${t('sort')}">${[['new','sNew'],['val','sVal'],['age','sAge']].map(([v,k])=>`<option value="${v}" ${S.sort===v?'selected':''}>${t(k)}</option>`).join('')}</select>${['',...TY].map(k=>`<button class="chip ${S.f===k?'on':''}" data-a="flt" data-id="${k}">${k?t(k):t('all')}</button>`).join('')}</div><div class="list" id="lst">${listH()}</div>`;
+function vNew(){const v=S.pre?S.pre.val:Number((document.getElementById('fv')||{}).value),pv=v>0?stepper(ROUTE[S.ty](v),9,'x'):'—';
+ return `<h1>${t('new')}</h1><div class="card"><b>${t('pick')}</b><div class="types" style="margin-top:8px">${TY.map(k=>`<div class="ty ${S.ty===k?'on':''}" data-a="ty" data-id="${k}" tabindex="0">${t(k)}</div>`).join('')}</div>
+ <label for="ft">${t('fT')}</label><input id="ft" value="${S.pre?esc(L(S.pre.title)):''}"><label for="fv">${S.ty==='leave'?t('fV2'):t('fV1')}</label><input id="fv" type="number" min="1" value="${S.pre?S.pre.val:''}"><label for="fw">${t('fW')}</label><textarea id="fw" rows="2"></textarea>
+ <div class="card" style="margin-top:14px;background:var(--bg)"><b>${t('path')}</b><div id="pv" style="margin-top:6px">${pv}</div></div>${S.err==='f'?`<p class="err">${t('fe')}</p>`:''}<p><button class="btn m" data-a="sub">${t('sub')}</button></p></div>`}
+function vIns(){const late_=S.reqs.filter(late).length,pend=S.reqs.filter(r=>r.status==='pending').length,pct=pend?Math.round((pend-late_)/pend*100):100,C=2*Math.PI*42,stg={manager:1.2,finance:2.1,exec:3.4};
+ return `<h1>${t('ins')}</h1><div class="grid g2"><div class="card"><h2 style="margin-top:0">${t('sla')}</h2><div class="row" style="justify-content:flex-start;gap:20px"><svg width="110" height="110" viewBox="0 0 110 110" role="img" aria-label="${pct}%"><circle cx="55" cy="55" r="42" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="55" cy="55" r="42" fill="none" stroke="var(--acc)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*pct/100} ${C}" transform="rotate(-90 55 55)"/><text x="55" y="61" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">${pct}%</text></svg><span class="mut">${t('slaN')}</span></div></div>
+ <div class="card"><h2 style="margin-top:0">${t('byT')}</h2>${TY.map(k=>{const n=S.reqs.filter(r=>r.type===k).length;return `<div style="margin:8px 0"><div class="row"><span>${t(k)}</span><b>${n}</b></div><div class="track"><div class="fill" style="width:${n/S.reqs.length*100}%"></div></div></div>`}).join('')}</div></div>
+ <div class="card" style="margin-top:14px"><h2 style="margin-top:0">${t('stg')}</h2>${Object.entries(stg).map(([k,d])=>`<div style="margin:8px 0"><div class="row"><span>${t(k)}</span><b style="color:${d>3?'var(--bad)':'inherit'}">${d} ${t('dys')}</b></div><div class="track"><div class="fill" style="width:${d/5*100}%;background:${d>3?'var(--bad)':'var(--acc)'}"></div></div></div>`).join('')}</div>`}
+function vPhone(){const k=tasks(),r=k[0];return `<h1>${t('pT')}</h1><p class="mut">${t('pH')}</p><div class="phone"><b style="color:var(--acc)">${t('app')}</b>${r?`<div class="card" style="margin-top:14px"><div class="row"><b>${esc(L(r.title))}</b><span class="tag">${t(r.type)}</span></div><p class="mut" style="margin:4px 0 10px">${r.id} · ${fmt(r.val)} ${unit(r)}</p>${stepper(r.route,r.step,r.status)}</div><div class="row" style="margin-top:14px;flex-wrap:nowrap"><button class="btn b" style="flex:1" data-a="mrej" data-id="${r.id}">${t('rj')}</button><button class="btn m" style="flex:1" data-a="map" data-id="${r.id}">${t('ap')}</button></div><p class="mut" style="text-align:center;margin-top:12px">${k.length-1>0?'+'+(k.length-1):''}</p>`:`<p class="mut" style="margin-top:80px;text-align:center">${t('pE')}</p>`}</div>`}
+function vDetail(){const r=find(S.open),can=r.status==='pending'&&cov(cur(r));
+ return `<p><button class="btn" data-a="back">${t('back')}</button></p><div class="card"><div class="row"><h1 style="margin:0">${esc(L(r.title))}</h1><span class="st ${r.status}">${t(r.status)}</span></div><p class="mut">${r.id} · <span class="tag">${t(r.type)}</span> · ${fmt(r.val)} ${unit(r)} · ${t('by')}: ${t('user')}</p>${stepper(r.route,r.step,r.status)}</div>
+ ${can?`<h2>${t('ap')} / ${t('rt')} / ${t('rj')}</h2><div class="card"><label for="nt" style="margin-top:0">${t('note')}</label><textarea id="nt" rows="2"></textarea>${S.err===r.id?`<p class="err">${t('ne')}</p>`:''}<p class="row" style="justify-content:flex-start"><button class="btn m" data-a="ap" data-id="${r.id}">${t('ap')}</button><button class="btn" data-a="rt" data-id="${r.id}">${t('rt')}</button><button class="btn b" data-a="rj" data-id="${r.id}">${t('rj')}</button></p></div>`:''}
+ <p class="row" style="justify-content:flex-start">${r.status==='pending'?`<button class="btn" data-a="nudge" data-id="${r.id}">${t('nudge')}</button>`:''}<button class="btn" data-a="dup" data-id="${r.id}">${t('dup')}</button></p><h2>${t('cm')}</h2><div class="card"><textarea id="cm" rows="2" aria-label="${t('cm')}"></textarea><p><button class="btn" data-a="cmt" data-id="${r.id}">${t('cmb')}</button></p></div>
+ <h2>${t('audit')}</h2><div class="card"><ul class="log">${r.log.map(l=>`<li><b>${t(l.who)}</b> ${t(l.a)}${l.note?': '+esc(l.note):''} <span class="mut">· ${when(l)}</span></li>`).join('')}</ul></div>`}
+function palItems(){const q=S.pq.toLowerCase(),p=PAGES.map(([k])=>({k:'page:'+k,x:t(k),y:''})),r=S.reqs.map(r=>({k:'req:'+r.id,x:L(r.title),y:r.id}));return [...p,...r].filter(i=>!q||(i.x+i.y).toLowerCase().includes(q)).slice(0,8)}
+function render(){const h=document.documentElement;h.lang=S.lang;h.dir=S.lang==='ar'?'rtl':'ltr';document.title=t('tag');let b;
+ if(!S.user)b=`<div class="wrap" style="padding:0 16px"><div class="row" style="max-width:960px;margin:16px auto 0;justify-content:flex-end"><button class="chip" data-a="lang">${t('lang')}</button></div>${vLogin()}</div>`;else{const n=tasks().length;
+ b=`<div class="app"><aside class="side"><div class="brand"><div class="logo"><svg width="22" height="22" viewBox="0 0 38 38" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="12" height="9" rx="2"/><rect x="23" y="24" width="12" height="9" rx="2"/><path d="M15 9.5H24V24"/><path d="M26 28.5L28.5 31L33 26"/></svg></div><div><b>${t('tag')}</b></div></div>
+ ${PAGES.map(([k,i])=>`<button class="nv" data-a="nav" data-id="${k}" ${S.page===k&&!S.open?'aria-current="page"':''}><span aria-hidden="true">${i}</span>${t(k)}${k==='home'&&n?`<span class="bd">${n}</span>`:''}</button>`).join('')}<div class="grow"></div>
+ <select id="rs" class="hid" aria-label="role">${['employee','manager','finance','exec'].map(k=>`<option value="${k}" ${S.user===k?'selected':''}>${t(k)}</option>`).join('')}</select><button class="nv hid" data-a="out">${t('out')}</button></aside>
+ <main class="main"><div class="bar"><button class="srch" data-a="pal"><span>${t('pal').replace('…','')}</span><kbd>Ctrl K</kbd></button><span><button class="chip" data-a="bell">${t('bell')}${unread()?` <b class="bd2">${unread()}</b>`:''}</button> <button class="chip" data-a="lang">${t('lang')}</button></span></div>${S.bell?vBell():''}${S.open?vDetail():({home:vHome,board:vBoard,list:vList,new:vNew,ins:vIns,phone:vPhone}[S.page])()}</main></div>`}
+ if(S.pal){const it=palItems();b+=`<div class="ov" data-a="close"><div class="pal"><input id="pq" value="${esc(S.pq)}" placeholder="${t('pal')}" aria-label="${t('pal')}" autocomplete="off">${it.map((i,x)=>`<button class="${x===0?'on':''}" data-a="go" data-id="${i.k}"><span>${esc(i.x)}</span><span class="mut">${esc(i.y)}</span></button>`).join('')}</div></div>`}
+ document.getElementById('root').innerHTML=b;if(S.pal){const e=document.getElementById('pq');e.focus();e.setSelectionRange(e.value.length,e.value.length)}}
+function decide(id,type,quick){const r=find(id),note=quick?'':((document.getElementById('nt')||{}).value||'').trim(),ob=cur(r)!==S.user?' ('+t('onb')+' '+t(cur(r))+')':'';
+ if(type!=='ap'&&!note&&!quick){S.err=id;return render()}S.err=null;
+ if(type==='ap'){addLog(r,S.user,'a_a',(note+ob).trim());r.step++;if(r.step>=r.route.length){r.status='approved';addLog(r,'system','a_p')}}
+ else if(type==='rj'){r.status='rejected';addLog(r,S.user,'a_j',quick?t('mr'):note)}else{r.status='returned';addLog(r,S.user,'a_r',note)}render()}
+function go(k){const[x,id]=k.split(':');S.pal=false;S.pq='';if(x==='page'){S.page=id;S.open=null}else S.open=id;render()}
+document.addEventListener('click',e=>{const x=e.target.closest('[data-a]');if(!x)return;const a=x.dataset.a,id=x.dataset.id;
+ if(a==='close'){if(e.target!==x)return;S.pal=false}
+ else if(a==='go')return go(id);else if(a==='pal'){S.pal=true;S.pq=''}else if(a==='lang')S.lang=S.lang==='en'?'ar':'en';
+ else if(a==='login'){S.user=document.getElementById('lr').value;S.page='home'}else if(a==='out'){S.user=null;S.open=null}
+ else if(a==='nav'){S.page=id;S.open=null;S.err=null;S.bell=false;S.pre=null}else if(a==='open'){S.open=id;S.err=null}else if(a==='back'){S.open=null;S.err=null}
+ else if(a==='flt')S.f=id;else if(a==='ty'){S.ty=id;S.pre=null}
+ else if(a==='sub'){const ti=document.getElementById('ft').value.trim(),v=Number(document.getElementById('fv').value),w=document.getElementById('fw').value.trim();if(!ti||!(v>0)){S.err='f';return render()}S.err=null;
+  const r={id:'RQ-'+(++S.seq),type:S.ty,title:ti,val:v,route:ROUTE[S.ty](v),step:0,status:'pending',age:0,log:[],why:w};addLog(r,'employee','a_s');S.reqs.unshift(r);S.open=r.id;S.pre=null}
+ else if(a==='ap'||a==='rt'||a==='rj')return decide(id,a);else if(a==='map'||a==='mrej')return decide(id,a==='map'?'ap':'rj',true);
+ else if(a==='cmt'){const c=document.getElementById('cm').value.trim();if(c)addLog(find(id),S.user,'a_c',c)}
+ else if(a==='bell')S.bell=!S.bell;
+ else if(a==='note'){S.seen[x.dataset.key]=true;S.open=id;S.bell=false}
+ else if(a==='nudge')addLog(find(id),S.user,'a_n');
+ else if(a==='dup'){const o=find(id);S.ty=o.type;S.pre=o;S.page='new';S.open=null}
+ else if(a==='bulk'){tasks().forEach(r=>{const ob=cur(r)!==S.user?'('+t('onb')+' '+t(cur(r))+')':'';addLog(r,S.user,'a_a',ob);r.step++;if(r.step>=r.route.length){r.status='approved';addLog(r,'system','a_p')}})}
+ render()});
+document.addEventListener('input',e=>{const i=e.target.id;
+ if(i==='q'){S.q=e.target.value;document.getElementById('lst').innerHTML=listH()}
+ else if(i==='fv'){const v=Number(e.target.value);document.getElementById('pv').innerHTML=v>0?stepper(ROUTE[S.ty](v),9,'x'):'—'}
+ else if(i==='pq'){S.pq=e.target.value;render()}});
+document.addEventListener('change',e=>{if(e.target.id==='dl'){S.deleg[S.user]=e.target.value;render()}if(e.target.id==='so'){S.sort=e.target.value;document.getElementById('lst').innerHTML=listH()}if(e.target.id==='rs'){S.user=e.target.value;S.open=null;render()}});
+document.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&S.user){e.preventDefault();S.pal=!S.pal;S.pq='';render()}
+ else if(e.key==='Escape'&&S.pal){S.pal=false;render()}
+ else if(e.key==='Enter'&&S.pal){const it=palItems()[0];if(it)go(it.k)}
+ else if(e.key==='Enter'&&e.target.matches('.req')){S.open=e.target.dataset.id;render()}});
+render();
+</script>
+</body>
+</html>
